@@ -111,13 +111,13 @@
     .dice-pile .constant-dice { width:64px; height:64px; display:grid; place-items:center; perspective:180px; }
     .dice-cube { --size:64px; position:relative; width:var(--size); height:var(--size); transform-style:preserve-3d; transform:rotateX(-18deg) rotateY(-24deg); animation:diceIdleCube 5s ease-in-out infinite; }
     .dice-cube.rolling { animation:diceRollCube .12s linear infinite; }
-    .dice-cube .face { position:absolute; inset:0; border:0; border-radius:8px; background-image:url("dice-faces.png"); background-repeat:no-repeat; background-size:300% 200%; box-shadow:inset 0 0 10px rgba(0,0,0,.30); backface-visibility:hidden; image-rendering:auto; }
-    .dice-cube .face.f1 { background-position:0 0; transform:rotateY(0deg) translateZ(calc(var(--size) / 2)); }
-    .dice-cube .face.f2 { background-position:50% 0; transform:rotateY(90deg) translateZ(calc(var(--size) / 2)); }
-    .dice-cube .face.f3 { background-position:100% 0; transform:rotateX(90deg) translateZ(calc(var(--size) / 2)); }
-    .dice-cube .face.f4 { background-position:0 100%; transform:rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
-    .dice-cube .face.f5 { background-position:50% 100%; transform:rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
-    .dice-cube .face.f6 { background-position:100% 100%; transform:rotateY(180deg) translateZ(calc(var(--size) / 2)); }
+    .dice-cube .face { position:absolute; inset:0; border:0; border-radius:8px; background-repeat:no-repeat; background-position:center; background-size:100% 100%; box-shadow:inset 0 0 10px rgba(0,0,0,.30); backface-visibility:hidden; image-rendering:auto; }
+    .dice-cube .face.f1 { background-image:url("dice-faces/face-1.png"); transform:rotateY(0deg) translateZ(calc(var(--size) / 2)); }
+    .dice-cube .face.f2 { background-image:url("dice-faces/face-2.png"); transform:rotateY(90deg) translateZ(calc(var(--size) / 2)); }
+    .dice-cube .face.f3 { background-image:url("dice-faces/face-3.png"); transform:rotateX(90deg) translateZ(calc(var(--size) / 2)); }
+    .dice-cube .face.f4 { background-image:url("dice-faces/face-4.png"); transform:rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
+    .dice-cube .face.f5 { background-image:url("dice-faces/face-5.png"); transform:rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
+    .dice-cube .face.f6 { background-image:url("dice-faces/face-6.png"); transform:rotateY(180deg) translateZ(calc(var(--size) / 2)); }
     .dice-box { width:250px; }
     .dice-large { width:112px; height:112px; margin:0 auto 22px; perspective:260px; display:grid; place-items:center; }
     .dice-large .dice-cube { --size:112px; filter:drop-shadow(0 18px 10px rgba(23,32,51,.28)); }
