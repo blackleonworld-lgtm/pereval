@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Перевал — прототип</title>
+  <style>
+    :root {
+      --ink:#20170e; --muted:#9e927e; --paper:#d8c18c; --surface:#f4e7bd;
+      --red:#bb3328; --blue:#2e5d70; --green:#356c48; --gold:#d99f3f;
+      --line:#bfa66e; --soft-blue:#eee1b5;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Georgia,Segoe UI,Arial,sans-serif; color:var(--ink); background:
+      radial-gradient(circle at 50% 20%,rgba(247,225,159,.16),transparent 26%),
+      radial-gradient(circle at 20% 80%,rgba(61,91,74,.25),transparent 28%),
+      linear-gradient(135deg,#17251f,#314735 58%,#17130f); }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; border:0; border-radius:10px; transition:.18s ease; }
+    button:hover { filter:brightness(.97); transform:translateY(-1px); }
+    #app { max-width:1500px; margin:auto; padding:18px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; color:#f7e4ae; margin:2px 0 16px; text-shadow:0 2px 5px #000; }
+    .topbar h1 { margin:0; font-size:28px; letter-spacing:-1px; }
+    .top-actions { display:flex; gap:8px; }
+    .top-actions button { padding:9px 14px; background:linear-gradient(#f2dea6,#b8914c); color:#35220c; border:1px solid #80602d; box-shadow:inset 0 0 0 2px rgba(255,244,190,.45),0 3px 8px rgba(0,0,0,.28); }
+    .panel { background:
+      linear-gradient(rgba(255,250,221,.72),rgba(220,193,132,.72)),
+      repeating-linear-gradient(35deg,#dfca91 0,#dfca91 8px,#d3bd82 8px,#d3bd82 16px);
+      border:3px solid #b78a43; border-radius:14px; box-shadow:inset 0 0 0 2px #f4dda2,inset 0 0 18px rgba(93,61,24,.25),0 10px 26px rgba(0,0,0,.35); }
+    .setup { max-width:680px; margin:7vh auto; padding:32px; }
+    .setup h2 { margin:0 0 8px; font-size:30px; letter-spacing:-1px; }
+    .setup p { margin:0 0 18px; color:var(--muted); line-height:1.5; }
+    .setup-row { display:flex; gap:12px; align-items:end; margin:14px 0; }
+    .setup-row label { display:grid; gap:6px; flex:1; }
+    input,select { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#fafbfc; color:var(--ink); outline:none; }
+    input:focus,select:focus { border-color:#8392e8; box-shadow:0 0 0 3px rgba(77,103,216,.10); }
+    .primary { background:linear-gradient(#3e8496,#1d4f63); color:#fff5cf; padding:11px 16px; font-weight:800; border:2px solid #b98a45; box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 4px 10px rgba(0,0,0,.28); }
+    .danger { background:linear-gradient(#cc5b43,#88271f); color:#fff5cf; padding:9px 12px; font-weight:800; border:2px solid #d3a55b; box-shadow:0 4px 10px rgba(0,0,0,.28); }
+    .secondary { background:linear-gradient(#efe0af,#b99a5d); color:#39260f; padding:9px 12px; font-weight:800; border:2px solid #80602d; box-shadow:inset 0 0 0 1px #fff2bd,0 3px 8px rgba(0,0,0,.22); }
+
+    .game { display:grid; grid-template-columns:280px 1fr 280px; gap:14px; }
+    .left,.right { display:grid; gap:12px; align-content:start; }
+    .center { min-width:0; }
+    .round-panel { padding:16px 18px; margin-bottom:12px; }
+    .phase-line { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+    .phase-title { font-size:20px; font-weight:800; letter-spacing:-.4px; }
+    .phase-note { color:var(--muted); margin-top:5px; line-height:1.35; }
+    .weather-card { width:86px; height:112px; }
+
+    .piles { display:flex; gap:12px; align-items:stretch; }
+    .pile { width:115px; height:124px; border-radius:12px; border:1px solid #dfe3ec; background:#f1f4fb; display:grid; place-items:center; text-align:center; padding:8px; color:var(--blue); }
+    .pile b { font-size:12px; line-height:1.15; }
+    .pile.weather { background:var(--ink); color:white; border-color:var(--ink); }
+    .card-count { font-size:12px; opacity:.75; }
+
+    .players { display:grid; grid-template-columns:repeat(2,minmax(220px,1fr)); gap:12px; }
+    .player { padding:14px; border:2px solid transparent; position:relative; }
+    .player.active { border-color:#f0c75d; box-shadow:0 0 0 4px rgba(240,199,93,.20),0 10px 28px rgba(44,29,12,.30); }
+    .player.targetable { cursor:pointer; transition:.18s ease; }
+    .player.targetable:hover { border-color:#8b9af0; transform:translateY(-2px); box-shadow:0 10px 24px rgba(77,103,216,.12); }
+    .player.target-selected { border-color:var(--red); box-shadow:0 0 0 4px rgba(240,90,71,.12),0 12px 28px rgba(240,90,71,.14); }
+    .player.target-selected::after { content:"Цель"; position:absolute; right:12px; bottom:-10px; padding:4px 8px; border-radius:99px; background:var(--red); color:white; font-size:11px; font-weight:800; }
+    .player.dead { opacity:.55; filter:grayscale(.7); }
+    .player-head { display:flex; justify-content:space-between; align-items:center; }
+    .name { font-weight:800; }
+    .badges { display:flex; gap:5px; flex-wrap:wrap; justify-content:end; }
+    .badge { font-size:11px; border-radius:99px; background:#f0f2f6; color:#647087; padding:4px 8px; font-weight:700; }
+    .badge.stun { background:#fff1df; color:#a66a13; }
+    .life-row,.defense-row { display:flex; gap:6px; min-height:54px; margin-top:8px; align-items:center; }
+    .life-row { border-top:1px solid var(--line); padding-top:8px; }
+    .hearts { display:flex; gap:7px; align-items:center; }
+    .heart { width:32px; height:32px; display:grid; place-items:center; border-radius:10px; background:#fff1f0; color:var(--red); font-size:20px; box-shadow:inset 0 0 0 1px #ffd8d3; }
+    .heart.lost { background:#f1f2f5; color:#bbc1cd; box-shadow:none; }
+    .dice-overlay { position:fixed; inset:0; z-index:30; display:grid; place-items:center; pointer-events:none; background:rgba(23,32,51,.10); }
+    .dice-box { width:210px; padding:24px; text-align:center; border-radius:20px; background:white; border:1px solid var(--line); box-shadow:0 18px 50px rgba(23,32,51,.20); }
+    .dice { width:86px; height:86px; margin:0 auto 14px; display:grid; place-items:center; border-radius:19px; background:var(--ink); color:white; font-size:46px; font-weight:900; box-shadow:0 10px 24px rgba(23,32,51,.18); }
+    .dice.rolling { animation:diceRoll .12s linear infinite; }
+    @keyframes diceRoll { 0% { transform:rotate(-12deg) scale(.92); } 50% { transform:rotate(12deg) scale(1.06); } 100% { transform:rotate(-12deg) scale(.92); } }
+    @keyframes diceRoll3d {
+      0% { transform:perspective(220px) rotateX(12deg) rotateY(-18deg) translateY(-3px) scale(.94); }
+      25% { transform:perspective(220px) rotateX(-10deg) rotateY(22deg) translateY(-8px) scale(1.04); }
+      50% { transform:perspective(220px) rotateX(22deg) rotateY(8deg) translateY(-2px) scale(.98); }
+      75% { transform:perspective(220px) rotateX(-18deg) rotateY(-20deg) translateY(-9px) scale(1.06); }
+      100% { transform:perspective(220px) rotateX(12deg) rotateY(-18deg) translateY(-3px) scale(.94); }
+    }
+    @keyframes diceIdle3d {
+      0%,100% { transform:perspective(180px) rotateX(8deg) rotateY(-12deg) rotateZ(-1deg); }
+      50% { transform:perspective(180px) rotateX(-5deg) rotateY(16deg) rotateZ(2deg); }
+    }
+    @keyframes diceThrow3d {
+      0% { transform:perspective(240px) rotateX(15deg) rotateY(-24deg) translateY(8px) scale(.86); }
+      25% { transform:perspective(240px) rotateX(-12deg) rotateY(28deg) translateY(-18px) scale(1.18); }
+      50% { transform:perspective(240px) rotateX(28deg) rotateY(10deg) translateY(-4px) scale(1.28); }
+      75% { transform:perspective(240px) rotateX(-20deg) rotateY(-26deg) translateY(-20px) scale(1.20); }
+      100% { transform:perspective(240px) rotateX(15deg) rotateY(-24deg) translateY(8px) scale(.86); }
+    }
+    .dice-result { color:var(--muted); min-height:20px; }
+    .dice-pile { margin-top:12px; min-height:82px; border-radius:12px; border:1px solid #eadfc9; background:#fff7e8; display:flex; align-items:center; justify-content:center; gap:16px; color:#9a6516; }
+    .dice-pile b { font-size:13px; }
+    .dice-pile .constant-dice { width:58px; height:58px; display:grid; place-items:center; border-radius:14px; background:linear-gradient(145deg,#2f3e62,#172033); color:white; font-size:34px; font-weight:900; box-shadow:0 9px 0 #0e1524,0 14px 20px rgba(23,32,51,.18); transform:perspective(160px) rotateX(8deg) rotateY(-8deg); }
+    .dice-pile .constant-dice { animation:diceIdle3d 4.5s ease-in-out infinite; }
+    .dice-pile .constant-dice.rolling { animation:diceRoll3d .12s linear infinite; }
+    .dice-box { width:250px; }
+    .dice-box .dice { width:112px; height:112px; font-size:58px; background:linear-gradient(145deg,#4d67d8,#172033); box-shadow:0 15px 0 #0e1524,0 28px 36px rgba(23,32,51,.24); transform:perspective(240px) rotateX(8deg) rotateY(-10deg) scale(1.08); }
+    .dice.rolling { animation:diceThrow3d .10s linear infinite; }
+    .game-notice { border-left:4px solid var(--blue); background:var(--soft-blue); color:var(--ink); }
+
+    .card { width:62px; height:86px; border-radius:7px; border:3px solid #c9ad69; background:
+      radial-gradient(circle at 50% 30%,#fff9df,#e8d7a2);
+      display:grid; grid-template-columns:1fr; place-items:center; color:var(--ink); position:relative; user-select:none; flex:none; box-shadow:inset 0 0 0 2px #fff2bf,0 6px 14px rgba(44,29,12,.32); }
+    .card.red { color:var(--red); }
+    .card.back { background:linear-gradient(135deg,#4d67d8,#778cf0); color:white; border:5px solid #e8ecff; }
+    .card.selected { outline:3px solid var(--gold); transform:translateY(-6px); box-shadow:0 9px 18px rgba(242,184,75,.20); }
+    .card.clickable { cursor:pointer; }
+    .card .rank { font-size:22px; font-weight:800; }
+    .card .suit { font-size:18px; }
+    .mini-card { width:48px; height:62px; }
+    .mini-card .rank { font-size:17px; }
+
+    .hand-panel { padding:14px; }
+    .hand-head { display:flex; justify-content:space-between; align-items:center; }
+    .hand { min-height:96px; display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .human-hand { grid-column:1/-1; margin-top:12px; }
+    .human-hand .hand { flex-wrap:nowrap; overflow-x:auto; padding:7px 2px 12px; }
+    .human-hand .card { width:72px; height:102px; }
+    .human-hand .card .rank { font-size:26px; }
+    .human-hand .actions { margin-top:8px; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .actions button { padding:9px 11px; }
+    .target-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
+    .target-row select { max-width:260px; }
+
+    .log { height:420px; overflow:auto; padding:12px; font-size:13px; }
+    .log-entry { border-bottom:1px solid var(--line); padding:8px 2px; line-height:1.35; }
+    .rules-box { padding:12px; max-height:420px; overflow:auto; }
+    .rules-box h3 { margin:6px 0; }
+    .rules-box p { margin:5px 0; }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(20,24,22,.68); display:grid; place-items:center; z-index:20; }
+    .modal { width:min(560px,calc(100vw - 30px)); max-height:80vh; overflow:auto; }
+    .modal-body { padding:20px; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; padding:0 20px 20px; }
+    .hidden { display:none !important; }
+    @media(max-width:1100px) { .game { grid-template-columns:220px 1fr; } .right { display:none; } }
+    @media(max-width:760px) { .game { grid-template-columns:1fr; } .left { grid-row:2; } .players { grid-template-columns:1fr; } .topbar { align-items:flex-start; } }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    const SUITS = { "♥":{name:"Черви",color:"red"}, "♦":{name:"Бубны",color:"red"}, "♠":{name:"Пики",color:"black"}, "♣":{name:"Трефы",color:"black"} };
+    let state = null;
+    let selected = new Set();
+    let actionTarget = null;
+
+    const $ = (s,root=document) => root.querySelector(s);
+    function uid(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+    function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+    function makeDeck(){
+      const nature=[], eq=[];
+      const ranks=["J","Q","K","A"];
+      for(let deck=0;deck<2;deck++) for(const r of ranks) for(const s of Object.keys(SUITS)) nature.push({id:uid(),rank:r,suit:s,nature:true});
+      for(let i=0;i<2;i++) nature.push({id:uid(),rank:"RJ",suit:"",nature:true});
+      for(let deck=0;deck<2;deck++) for(let r=2;r<=10;r++) for(const s of Object.keys(SUITS)) eq.push({id:uid(),rank:String(r),suit:s,nature:false});
+      for(let i=0;i<2;i++) eq.push({id:uid(),rank:"BJ",suit:"",nature:false});
+      return {nature:shuffle(nature),eq:shuffle(eq),natureDiscard:[],eqDiscard:[]};
+    }
+    function rankName(r){ return r==="A"?"Туз":r==="K"?"Король":r==="Q"?"Дама":r==="J"?"Валет":r==="RJ"?"Красный Джокер":r==="BJ"?"Чёрный Джокер":r; }
+    function suitName(c){ return c.suit?SUITS[c.suit].name:(c.rank==="RJ"?"Красный Джокер":"Чёрный Джокер"); }
+    function colorOf(c){ return c.rank==="RJ"||c.rank==="BJ" ? null : SUITS[c.suit].color; }
+    function cardHtml(c, opts={}){
+      if(!c) return "";
+      const cls=c.rank==="RJ"?"card red":c.rank==="BJ"?"card back":`card ${SUITS[c.suit]?.color||""} ${opts.selected?"selected":""} ${opts.clickable?"clickable":""}`;
+      const suit=c.rank==="RJ"?"★":c.rank==="BJ"?"★":SUITS[c.suit]?.suit||c.suit;
+      return `<div class="${cls} ${opts.mini?"mini-card":""}" ${opts.id?`data-card-id="${opts.id}"`:''}><span class="rank">${c.rank==="RJ"?"РД":c.rank==="BJ"?"ЧД":c.rank}</span><span class="suit">${suit}</span></div>`;
+    }
+    function setupScreen(){
+      document.querySelector("#app").innerHTML=`<div class="setup panel"><h2>Новая партия «Перевал»</h2><p>Выберите состав стола. Каждому человеку или компьютеру можно задать имя.</p><div class="setup-row"><label>Игроков<select id="count"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label></div><div id="names"></div><button class="primary" id="start">Начать игру</button></div>`;
+      const names=$("#names");
+      function namesList(){
+        const n=+$("#count").value;
+        names.innerHTML=Array.from({length:n},(_,i)=>`<div class="setup-row"><label>Имя<input value="${i===0?"Вы":`Компьютер ${i}`}" data-name="${i}"></label><label>Управление<select data-controller="${i}"><option value="human"${i===0?" selected":""}>Человек</option><option value="bot"${i>0?" selected":""}>Компьютер</option></select></label></div>`).join("");
+      }
+      $("#count").addEventListener("change",namesList); namesList();
+      $("#start").onclick=()=>{
+        const n=+$("#count").value;
+        const deck=makeDeck();
+        const players=Array.from({length:n},(_,i)=>{
+          const life=deck.eq.splice(0,3);
+          const hand=deck.eq.splice(0,5);
+          return {id:i,name:$(`[data-name="${i}"]`).value.trim()||(i===0?"Вы":`Компьютер ${i}`),controller:$(`[data-controller="${i}"]`).value,hand,life:defensiveLife(life),defense:null,stunned:false,dead:false};
+        });
+        state={deck,players,opener:0,round:1,firstRound:true,blindNext:false,phase:"camp",currentCamp:0,weather:null,weatherSuit:null,diceValue:1,actionIndex:0,log:[]};
+        log("Партия началась."); render();
+      };
+    }
+    function defensiveLife(a){ return a; }
+    function drawEquipment(n=1){
+      const got=[];
+      for(let i=0;i<n;i++){
+        if(!state.deck.eq.length && state.deck.eqDiscard.length) { state.deck.eq=shuffle(state.deck.eqDiscard); state.deck.eqDiscard=[]; log("Сброс Снаряжения перемешан."); }
+        if(state.deck.eq.length) got.push(state.deck.eq.pop());
+      }
+      return got;
+    }
+    function log(text){ if(state) state.log.unshift(text); }
+    function render(){
+      if(!state){ setupScreen(); return; }
+      const active=state.phase==="action" ? state.players[state.actionIndex] : null;
+      document.querySelector("#app").innerHTML=`
+        <div class="topbar"><h1>ПЕРЕВАЛ <span style="font-size:13px;opacity:.7">v1.4</span></h1><div class="top-actions"><button id="rules">Правила</button><button id="restart">Новая партия</button></div></div>
+        <div class="game">
+          <aside class="left">
+            <div class="round-panel panel">
+              <div class="piles">
+                <div class="pile"><b>Снаряжение</b><div class="card-count">${state.deck.eq.length} карт</div></div>
+                <div class="pile weather"><b>Природа</b><div class="card-count">${state.deck.nature.length} карт</div></div>
+              </div>
+              <div class="dice-pile"><b>D6</b><div class="constant-dice" id="constantDice">${state.diceValue}</div></div>
+              ${renderWeather()}
+            </div>
+          </aside>
+          <main class="center">
+            ${renderRoundPanel()}
+            <div class="players">${state.players.map((p,i)=>renderPlayer(p,i)).join("")}</div>
+            ${renderHumanHand()}
+          </main>
+          <aside class="right">
+            <div class="log panel">${state.log.map(x=>`<div class="log-entry">${x}</div>`).join("")}</div>
+          </aside>
+        </div>`;
+      bindRender();
+      scheduleBots();
+    }
+    function isBot(p){ return p?.controller==="bot"; }
+    function scheduleBots(){
+      if(!state)return;
+      if(state.phase==="camp"){
+        const p=state.players[state.currentCamp];
+        if(p&&!p.dead&&isBot(p)) setTimeout(()=>botCamp(p),650);
+      }else if(state.phase==="weather"){
+        if(isBot(state.players[state.opener])) setTimeout(()=>openWeather(),650);
+      }else if(state.phase==="action"){
+        const p=state.players[state.actionIndex];
+        if(p&&!p.dead&&isBot(p)) setTimeout(()=>botAction(p),700);
+      }else if(state.phase==="resolution"&&state.resolutionBotTimer!==state.resolutionIndex){
+        const hit=state.pending?.[state.resolutionIndex];
+        if(hit&&isBot(state.players[hit.player])) state.resolutionBotTimer=state.resolutionIndex;
+      }
+    }
+    function renderWeather(){
+      if(!state.weather) return `<p style="margin:12px 0 0;color:#777">Погода ещё не открыта</p>`;
+      const w=state.weather;
+      return `<div style="margin-top:12px">${cardHtml(w,{mini:true})}<p style="margin:6px 0 0"><b>${w.rank==="RJ"? "Красный Джокер":rankName(w.rank)+" "+(w.suit?SUITS[w.suit].name:"")}</b></p></div>`;
+    }
+    function renderRoundPanel(){
+      const t={camp:"Шаг 1 · Лагерь",weather:"Шаг 1 · Открытие погоды",action:"Шаг 2 · Действия",resolution:"Шаг 3–4 · Расплата",gameover:"Партия окончена"}[state.phase];
+      let note="";
+      if(state.phase==="camp") note=`Перестройка защиты: сейчас играет ${state.players[state.currentCamp].name}`;
+      if(state.phase==="weather") note=`Открывающий раунд: ${state.players[state.opener].name}`;
+      if(state.phase==="action") note=`Ходит ${state.players[state.actionIndex].name}. Выберите одно действие.`;
+      if(state.phase==="resolution") note="Удары погоды применяются к выбранным целям.";
+      return `<div class="round-panel panel"><div class="phase-line"><div><div class="phase-title">${t}</div><div class="phase-note">${note}</div></div><button class="secondary" id="phaseButton">${renderPhaseButton()}</button></div></div>`;
+    }
+    function renderPhaseButton(){
+      if(state.phase==="camp") return "Открыть погоду";
+      if(state.phase==="weather") return "Открыть карту";
+      if(state.phase==="action") return "Завершить ход";
+      if(state.phase==="resolution") return "Следующий раунд";
+      return "Новая партия";
+    }
+    function renderPlayer(p,i){
+      const active=state.phase==="action"&&state.actionIndex===i;
+      const targetable=state.phase==="action"&&state.actionIndex===0&&!p.dead&&p.controller==="bot";
+      const targetSelected=String(actionTarget)===String(i);
+      const life=`<div class="hearts">${Array.from({length:3},(_,j)=>`<span class="heart ${j>=p.life.length?"lost":""}" title="${j<p.life.length?"Жизнь":"Потеряна"}">♥</span>`).join("")}</div>`;
+      const def=p.defense?cardHtml(p.defense,{mini:true,selected:false}):`<span style="font-size:12px;color:#888">нет защиты</span>`;
+      return `<section class="player panel ${active?"active":""} ${targetable?"targetable":""} ${targetSelected?"target-selected":""} ${p.dead?"dead":""}" data-player="${i}"><div class="player-head"><span class="name">${p.name}${p.id===state.opener?" • открывающий":""}</span><div class="badges"><span class="badge">${isBot(p)?"Компьютер":"Человек"}</span>${p.stunned?'<span class="badge stun">Оглушён</span>':''}${p.dead?'<span class="badge">Выбыл</span>':''}</div></div><div class="life-row"><b style="font-size:12px">Жизни:</b>${life}</div><div class="defense-row"><b style="font-size:12px">Защита:</b>${def}</div>${state.phase==="camp"&&state.currentCamp===i&&!p.dead&&!isBot(p)?`<button class="secondary camp-rebuild" style="margin-top:8px">Построить защиту</button><button class="secondary camp-skip" style="margin-top:8px">Готово</button>`:""}</section>`;
+    }
+    function renderHand(p){
+      return `<div class="hand-head"><b>Рука · ${p.name}</b><span>${p.hand.length} карт</span></div><div class="hand">${p.hand.map(c=>cardHtml(c,{clickable:true,id:c.id,selected:selected.has(c.id)})).join("")}</div>${renderActions(p)}`;
+    }
+    function renderHumanHand(){
+      const p=state.players.find(p=>p.controller==="human");
+      if(!p||p.dead)return "";
+      const title=state.phase==="action"&&state.actionIndex===p.id?"Ваш ход":"Ваша колода";
+      const actions=state.phase==="action"&&state.actionIndex===p.id?renderActions(p):"";
+      return `<div class="hand-panel panel human-hand"><div class="hand-head"><b>${title}</b><span>${p.hand.length} карт</span></div><div class="hand">${p.hand.map(c=>cardHtml(c,{clickable:true,id:c.id,selected:selected.has(c.id)})).join("")}</div>${actions}</div>`;
+    }
+    function renderActions(p){
+      const club=state.weather?.suit==="♣";
+      const heart=state.weather?.suit==="♥";
+      const spade=state.weather?.suit==="♠";
+      return `<div class="target-row"><label style="font-size:12px">Цель атаки</label><select id="target"><option value="">Выберите игрока</option>${state.players.map((x,i)=>x.id!==p.id&&!x.dead?`<option value="${i}" ${String(actionTarget)==String(i)?"selected":""}>${x.name}</option>`:"").join("")}</select></div>
+      <div class="actions">
+      <button class="secondary" id="search" ${club?'disabled':''}>Спокойный поиск</button>
+      <button class="secondary" id="excursion" ${p.hand.length<2?'disabled':''}>Вылазка в пургу 🎲</button>
+      <button class="secondary" id="heal" ${heart?'disabled':''}>Привал</button>
+      <button class="danger" id="attack">Атаковать защиту</button>
+      </div>`;
+    }
+    function bindRender(){
+      $("#rules")?.addEventListener("click",()=>openRules());
+      $("#restart")?.addEventListener("click",()=>{ state=null; setupScreen(); });
+      $("#phaseButton")?.addEventListener("click",onPhaseButton);
+      document.querySelectorAll("[data-card-id]").forEach(el=>el.onclick=()=>{
+        const id=el.dataset.cardId; selected.has(id)?selected.delete(id):selected.add(id); render();
+      });
+      $(".camp-rebuild")?.addEventListener("click",()=>openCampBuild(state.currentCamp));
+      $(".camp-skip")?.addEventListener("click",()=>nextCamp());
+      $("#search")?.addEventListener("click",search);
+      $("#excursion")?.addEventListener("click",excursion);
+      $("#heal")?.addEventListener("click",heal);
+      $("#attack")?.addEventListener("click",attack);
+      $("#target")?.addEventListener("change",e=>actionTarget=e.target.value);
+      document.querySelectorAll("[data-player]").forEach(el=>el.onclick=()=>{
+        if(state.phase!=="action"||state.actionIndex!==0)return;
+        const i=+el.dataset.player;
+        const p=state.players[i];
+        if(p.dead||p.controller==="human")return;
+        actionTarget=String(i);
+        const select=$("#target");
+        if(select)select.value=String(i);
+        render();
+      });
+    }
+    function onPhaseButton(){
+      if(state.phase==="camp"){ state.phase="weather"; render(); }
+      else if(state.phase==="weather"){ openWeather(); }
+      else if(state.phase==="action"){ endAction(); }
+      else if(state.phase==="resolution"){ nextRound(); }
+      else setupScreen();
+    }
+    function nextCamp(){
+      const p=state.players[state.currentCamp];
+      if(p.stunned){ p.stunned=false; log(`${p.name} был оглушён и пропустил постройку.`); }
+      state.currentCamp++;
+      if(state.currentCamp>=state.players.length){ state.phase="weather"; state.currentCamp=0; state.blindNext=false; }
+      render();
+    }
+    function openCampBuild(index){
+      const p=state.players[index];
+      if(p.stunned){ gameNotice("Оглушение","Игрок оглушён и пропускает перестройку."); return; }
+      const available=p.hand.filter(c=>cardRed(c)||cardBlack(c));
+      const choices=available.map((c,i)=>`<option value="${c.id}">${rankName(c.rank)} ${c.suit?SUITS[c.suit].name:"(джокер)"}</option>`).join("");
+      openModal("Перестройка лагеря", `<p>Выберите новую защиту с руки. Максимум одна карта защиты.</p><select id="campCard">${choices}</select>`, [
+        {text:"Построить",cls:"primary",action:()=>{
+          const id=$("#campCard").value;
+          const i=p.hand.findIndex(c=>c.id===id);
+          if(i<0)return;
+          if(p.defense){ state.deck.eqDiscard.push(p.defense); log(`${p.name} снёс защиту.`); }
+          p.defense=p.hand.splice(i,1)[0];
+          p.defense.faceDown=state.firstRound || state.blindNext;
+          log(`${p.name} построил защиту${p.defense.faceDown?" рубашкой вверх":""}.`);
+          closeModal(); nextCamp();
+        }}
+      ]);
+    }
+    function botCamp(p){
+      if(state.phase!=="camp"||state.players[state.currentCamp]!==p)return;
+      if(p.stunned){ nextCamp(); return; }
+      const available=p.hand.filter(c=>cardRed(c)||cardBlack(c));
+      if(available.length){
+        const c=[...available].sort((a,b)=>{
+          const av=a.rank==="BJ"?20:(+a.rank||10);
+          const bv=b.rank==="BJ"?20:(+b.rank||10);
+          return bv-av;
+        })[0];
+        if(p.defense){ state.deck.eqDiscard.push(p.defense); }
+        p.defense=p.hand.splice(p.hand.indexOf(c),1)[0];
+        p.defense.faceDown=state.firstRound||state.blindNext;
+        log(`${p.name} выбрал защиту${p.defense.faceDown?" рубашкой вверх":""}.`);
+      }
+      nextCamp();
+    }
+    function cardRed(c){ return c.rank==="RJ"||colorOf(c)==="red"; }
+    function cardBlack(c){ return c.rank==="BJ"||colorOf(c)==="black"; }
+    function openWeather(){
+      if(!state.deck.nature.length){ state.phase="gameover"; render(); return; }
+      const card=state.deck.nature.pop();
+      state.deck.natureDiscard.push(card);
+      state.weather=card;
+      state.weatherSuit=card.suit||null;
+      if(card.suit==="♦") state.blindNext=true;
+      if(card.rank==="RJ"){
+        if(isBot(state.players[state.opener])){
+          const suits=["♥","♦","♠","♣"];
+          state.weatherSuit=suits[Math.floor(Math.random()*suits.length)];
+          if(state.weatherSuit==="♦") state.blindNext=true;
+          const targets=state.players.map((p,i)=>({p,i})).filter(x=>!x.p.dead);
+          state.jokerTarget=targets[Math.floor(Math.random()*targets.length)].i;
+          closeModal();
+          log(`${state.players[state.opener].name} выбрал масть погоды ${SUITS[state.weatherSuit].name} и цель для Красного Джокера.`);
+          startActions();
+          return;
+        }
+        openModal("Красный Джокер",`<p>Открывший выбирает масть погоды и цель двух ударов.</p><label>Масть<select id="jokerSuit"><option value="♥">♥ Черви — Костёр</option><option value="♦">♦ Бубны — Костёр</option><option value="♠">♠ Пики — Укрытие</option><option value="♣">♣ Трефы — Укрытие</option></select></label><label style="display:block;margin-top:10px">Цель<select id="jokerTarget">${state.players.map((p,i)=>p.dead?'':`<option value="${i}">${p.name}</option>`).join("")}</select></label>`,[
+          {text:"Назначить погоду",cls:"primary",action:()=>{ state.weatherSuit=$("#jokerSuit").value; if(state.weatherSuit==="♦") state.blindNext=true; state.jokerTarget=+$("#jokerTarget").value; closeModal(); startActions(); }}
+        ]);
+      }else startActions();
+    }
+    function startActions(){
+      state.phase="action"; state.actionIndex=0;
+      while(state.players[state.actionIndex].dead) state.actionIndex=(state.actionIndex+1)%state.players.length;
+      selected.clear(); actionTarget=null; log(`Круг ${state.round}: открыта погода ${weatherDescription()}.`); render();
+    }
+    function weatherDescription(){
+      if(!state.weather)return "нет";
+      if(state.weather.rank==="RJ") return "Красный Джокер";
+      return `${rankName(state.weather.rank)} · ${SUITS[state.weatherSuit||state.weather.suit].name}`;
+    }
+    function search(){
+      const p=state.players[state.actionIndex];
+      if((state.weatherSuit||state.weather.suit)==="♣"){ gameNotice("Снежная лавина","Спокойный поиск запрещён в эту погоду.");return; }
+      p.hand.push(...drawEquipment(1)); log(`${p.name} нашёл 1 карту Снаряжения.`); endAction();
+    }
+    function excursion(){
+      const p=state.players[state.actionIndex];
+      if(p.hand.length<2){gameNotice("Вылазка недоступна","Нужно минимум 2 карты в руке.");return;}
+      animateDice((roll)=>{
+        let text="";
+        if(roll===1){ discardSelectedCount(p,2); text="Сильный обвал: сброшено 2 карты."; }
+        else if(roll===2){ discardSelectedCount(p,1); text="Мелкий оползень: сброшена 1 карта."; }
+        else if(roll===3) text="Пусто: ничего не найдено.";
+        else if(roll===4){ p.hand.push(...drawEquipment(1)); text="Скромная находка: +1 карта."; }
+        else if(roll===5){ p.hand.push(...drawEquipment(2)); text="Тайник: +2 карты."; }
+        else { p.hand.push(...drawEquipment(3)); text="Крупный схрон: +3 карты."; }
+        log(`${p.name} бросил кубик: ${roll}. ${text}`); endAction();
+      },isBot(p));
+    }
+    function animateDice(callback,fast=false){
+      document.body.insertAdjacentHTML("beforeend",`<div class="dice-overlay" id="diceOverlay"><div class="dice-box"><div class="dice rolling" id="diceFace">?</div><div class="dice-result" id="diceResult">Кубик летит...</div></div></div>`);
+      const face=$("#diceFace"), result=$("#diceResult");
+      const constant=$("#constantDice");
+      if(constant)constant.classList.add("rolling");
+      let ticks=0;
+      const interval=setInterval(()=>{ face.textContent=String(Math.floor(Math.random()*6)+1); ticks++; },80);
+      setTimeout(()=>{
+        clearInterval(interval);
+        const roll=Math.floor(Math.random()*6)+1;
+        face.classList.remove("rolling");
+        face.textContent=String(roll);
+        state.diceValue=roll;
+        if(constant){constant.classList.remove("rolling");constant.textContent=String(roll);}
+        result.textContent=`Результат: ${roll}`;
+        setTimeout(()=>{$("#diceOverlay")?.remove();callback(roll);},650);
+      },900);
+    }
+    function discardSelectedCount(p,n){
+      let ids=[...selected];
+      if(ids.length<n){
+        ids=p.hand.slice(0,n).map(c=>c.id);
+      }
+      ids=ids.slice(0,n);
+      for(const id of ids){ const i=p.hand.findIndex(c=>c.id===id); if(i>=0) state.deck.eqDiscard.push(p.hand.splice(i,1)[0]); }
+      selected.clear();
+    }
+    function botAction(p){
+      if(state.phase!=="action"||state.players[state.actionIndex]!==p)return;
+      const suit=state.weatherSuit||state.weather?.suit;
+      if(p.life.length<3&&suit!=="♥"){
+        const need=suit==="♠"?4:3;
+        const groups={};
+        p.hand.forEach(c=>{ if(colorOf(c)){ groups[colorOf(c)]=(groups[colorOf(c)]||[]); groups[colorOf(c)].push(c); } });
+        const cards=Object.values(groups).find(g=>g.length>=need);
+        if(cards){
+          selected=new Set(cards.slice(0,need).map(c=>c.id));
+          heal();
+          return;
+        }
+      }
+      let attackCard=null;
+      let defenderIndex=-1;
+      for(let i=0;i<state.players.length;i++){
+        const target=state.players[i];
+        if(i===p.id||target.dead||!target.defense)continue;
+        const matches=p.hand.filter(c=>{
+          if(c.rank==="BJ")return true;
+          if(target.defense.rank==="BJ")return true;
+          return c.rank===target.defense.rank;
+        });
+        if(matches.length){
+          const extra=suit==="♠"?1:0;
+          if(p.hand.length>=matches.length+extra){
+            attackCard=matches[0]; defenderIndex=i; break;
+          }
+        }
+      }
+      if(attackCard&&defenderIndex>=0){
+        selected=new Set([attackCard.id]);
+        if(suit==="♠"){
+          const extra=p.hand.find(c=>c.id!==attackCard.id);
+          if(extra)selected.add(extra.id);
+        }
+        actionTarget=String(defenderIndex);
+        const targetSelect=$("#target");
+        if(targetSelect)targetSelect.value=String(defenderIndex);
+        attack();
+        return;
+      }
+      if(suit==="♣"){
+        if(p.hand.length>=2){
+          excursion();
+        }else{
+          log(`${p.name} пропускает поиск: в руке меньше 2 карт и Трефы запрещают спокойный поиск.`);
+          endAction();
+        }
+      }else{
+        search();
+      }
+    }
+    function heal(){
+      const p=state.players[state.actionIndex];
+      if((state.weatherSuit||state.weather.suit)==="♥"){gameNotice("Ледяной туман","Лечение запрещено в эту погоду.");return;}
+      const cards=[...selected].map(id=>p.hand.find(c=>c.id===id)).filter(Boolean);
+      const need=(state.weatherSuit||state.weather.suit)==="♠"?4:3;
+      if(cards.length!==need){gameNotice("Привал","Для привала выберите "+need+" карты одного цвета.");return;}
+      if(cards.some(c=>colorOf(c)!==colorOf(cards[0]))){gameNotice("Привал","Карты должны быть одного цвета.");return;}
+      if(p.life.length>=3){gameNotice("Привал","Жизни уже полные.");return;}
+      cards.forEach(c=>{const i=p.hand.findIndex(x=>x.id===c.id);state.deck.eqDiscard.push(p.hand.splice(i,1)[0]);});
+      p.life.push(...drawEquipment(1));
+      selected.clear(); log(`${p.name} сделал Привал и восстановил жизнь.`); endAction();
+    }
+    function attack(){
+      const p=state.players[state.actionIndex], target=+($("#target")?.value);
+      if(!Number.isInteger(target)||target<0||target===p.id||state.players[target]?.dead){gameNotice("Атака","Выберите живого соперника.");return;}
+      const cards=[...selected].map(id=>p.hand.find(c=>c.id===id)).filter(Boolean);
+      if(!cards.length){gameNotice("Атака","Выберите карту для атаки.");return;}
+      const defender=state.players[target];
+      if(!defender.defense){gameNotice("Атака","У соперника нет защиты.");return;}
+      if((state.weatherSuit||state.weather.suit)==="♠"&&cards.length<2){gameNotice("Камнепад","Атака стоит на одну карту дороже — выберите ещё одну карту.");return;}
+      const extra=(state.weatherSuit||state.weather.suit)==="♠"?1:0;
+      if(cards.length!==1+extra){gameNotice("Атака",extra?"При Камнепаде выберите 2 карты: ударную и дополнительную.":"Выберите одну карту атаки.");return;}
+      const attackCard=cards[0];
+      let type=null;
+      if(attackCard.rank==="BJ"){ type="raid"; }
+      else if(attackCard.rank===defender.defense.rank){
+        if(attackCard.suit===defender.defense.suit) type="raid";
+        else if(SUITS[attackCard.suit].color===SUITS[defender.defense.suit].color) type="sabotage";
+        else type="diversion";
+      }else if(defender.defense.rank==="BJ"){ type="diversion"; }
+      else {gameNotice("Атака","Карта должна совпадать по номиналу с защитой соперника.");return;}
+      cards.forEach(c=>{const i=p.hand.findIndex(x=>x.id===c.id);state.deck.eqDiscard.push(p.hand.splice(i,1)[0]);});
+      state.deck.eqDiscard.push(defender.defense); defender.defense=null;
+      if(type==="sabotage"){defender.stunned=true;log(`${p.name} сделал Саботаж на ${defender.name}: защита сброшена, соперник оглушён.`);}
+      else if(type==="raid"){
+        defender.stunned=true;
+        const ransom=takeCardsForRansom(defender,2);
+        if(!ransom) loseLife(defender,1);
+        log(`${p.name} сделал Рейд на ${defender.name}.${ransom?" Соперник откупился.":" Соперник потерял жизнь."}`);
+      }else log(`${p.name} сделал Диверсию на ${defender.name}: обе карты сброшены.`);
+      selected.clear(); endAction();
+    }
+    function takeCardsForRansom(p,n){
+      if(p.hand.length<n)return false;
+      const cards=p.hand.splice(0,n); state.deck.eqDiscard.push(...cards); return true;
+    }
+    function endAction(){
+      const alive=state.players.filter(p=>!p.dead);
+      if(!alive.length){state.phase="gameover";render();return;}
+      let next=(state.actionIndex+1)%state.players.length;
+      while(state.players[next].dead) next=(next+1)%state.players.length;
+      if(next===0||next===state.actionIndex){ resolveWeather(); }else{ state.actionIndex=next; selected.clear(); actionTarget=null; render(); }
+    }
+    function resolveWeather(){
+      state.phase="resolution";
+      if(!state.weather||state.weather.rank==="Q"){ log("Мирная передышка — ударов нет."); state.pending=[]; state.resolutionIndex=0; render(); return; }
+      const targets=getTargets();
+      state.pending=[];
+      if(state.weather.rank==="RJ"){
+        state.pending=[{player:+state.jokerTarget,double:true}];
+      }else{
+        targets.forEach(i=>state.pending.push({player:i,double:false}));
+      }
+      state.resolutionIndex=0;
+      applyNextResolution();
+    }
+    function getTargets(){
+      if(!state.weather)return[];
+      if(state.weather.rank==="J")return [state.opener];
+      if(state.weather.rank==="K")return state.players.map((p,i)=>i).filter(i=>i!==state.opener&&!state.players[i].dead);
+      if(state.weather.rank==="A")return state.players.map((p,i)=>i).filter(i=>!state.players[i].dead);
+      return [];
+    }
+    function applyNextResolution(){
+      if(!state.pending||state.resolutionIndex>=state.pending.length){render();return;}
+      const hit=state.pending[state.resolutionIndex]; const p=state.players[hit.player];
+      if(!p||p.dead){state.resolutionIndex++;applyNextResolution();return;}
+      if(hit.double) applyDoubleHit(p,()=>{state.resolutionIndex++;applyNextResolution();});
+      else applyNormalHit(p,()=>{state.resolutionIndex++;applyNextResolution();});
+    }
+    function weatherTargetSuit(){
+      return state.weatherSuit||state.weather.suit;
+    }
+    function isUniversal(def){ return def?.rank==="BJ"; }
+    function applyNormalHit(p,done){
+      const def=p.defense;
+      let exact=def&&(isUniversal(def)||(def.rank!=="BJ"&&def.suit===weatherTargetSuit()));
+      let color=def&&def.suit?SUITS[def.suit].color===SUITS[weatherTargetSuit()].color:false;
+      if(exact){ log(`${p.name}: несокрушимая защита выдержала удар.`); done(); }
+      else if(color){ p.defense=null; state.deck.eqDiscard.push(def); log(`${p.name}: защита погоды сломана, игрок цел.`); done(); }
+      else offerRansom(p,2,false,done);
+    }
+    function applyDoubleHit(p,done){
+      const def=p.defense;
+      let exact=def&&(isUniversal(def)||(def.rank!=="BJ"&&def.suit===weatherTargetSuit()));
+      let color=def&&def.suit?SUITS[def.suit].color===SUITS[weatherTargetSuit()].color:false;
+      if(exact){
+        p.defense=null; state.deck.eqDiscard.push(def);
+        log(`${p.name}: несокрушимая защита сломана Красным Джокером, но оба удара отражены.`);
+        done();
+      }else if(color){
+        p.defense=null; state.deck.eqDiscard.push(def);
+        log(`${p.name}: обычная защита закрыла первый удар.`);
+        offerRansom(p,2,false,done);
+      }else offerRansom(p,4,true,done);
+    }
+    function offerRansom(p,count,wasDouble,done){
+      if(isBot(p)){
+        if(p.hand.length>=count){
+          p.hand.splice(0,count).forEach(c=>state.deck.eqDiscard.push(c));
+          log(`${p.name} откупился ${count} картами.`);
+          done();
+        }else{
+          loseLife(p,wasDouble?2:1,done);
+        }
+        return;
+      }
+      openModal("Расплата ударом",`<p><b>${p.name}</b> должен откупиться ${count} картами с руки или потерять жизнь.</p><p>В руке: ${p.hand.length} карт.</p>`,[
+        {text:`Откупиться (${count})`,cls:"primary",action:()=>{
+          if(p.hand.length>=count){p.hand.splice(0,count).forEach(c=>state.deck.eqDiscard.push(c));log(`${p.name} откупился ${count} картами.`);closeModal();done();}
+          else{closeModal();loseLife(p,wasDouble?2:1,done);}
+        }},
+        {text:"Потерять жизнь",cls:"danger",action:()=>{closeModal();loseLife(p,wasDouble?2:1,done);}}
+      ]);
+    }
+    function loseLife(p,n,done){
+      if(isBot(p)){
+        for(let i=0;i<n;i++){
+          if(p.life.length<=0)break;
+          if(p.life.length>=2){
+            animateDice((roll)=>{
+              if(roll%2===0){
+                log(`${p.name} чудом выжил: кубик ${roll}.`);
+              }else{
+                p.life.pop();
+                p.life.pop();
+                log(`${p.name} бросил ${roll}: теряет сразу 2 жизни.`);
+              }
+              checkDeath(p);
+              if(done)done();
+            });
+            return;
+          }else{
+            p.life.pop();
+            log(`${p.name} сбросил последнюю жизнь и выбыл.`);
+          }
+          checkDeath(p);
+          if(p.dead)break;
+        }
+        if(done)done();
+        return;
+      }
+      for(let i=0;i<n;i++){
+        if(p.life.length<=0)break;
+        if(p.life.length>=2){
+          openModal("Последний шанс",`<p><b>${p.name}</b> теряет жизнь при остатке ${p.life.length}. Бросить D6?</p>`,[
+            {text:"Бросить кубик",cls:"primary",action:()=>{closeModal();animateDice((roll)=>{if(roll%2===0){log(`${p.name} чудом выжил: кубик ${roll}.`);}else{p.life.pop();p.life.pop();log(`${p.name} бросил ${roll}: теряет сразу 2 жизни!`);}checkDeath(p);done();});}},
+            {text:"Не бросать",cls:"danger",action:()=>{closeModal();p.life.pop();log(`${p.name} потерял 1 жизнь.`);checkDeath(p);done();}}
+          ]);
+          return;
+        }
+        p.life.pop();log(`${p.name} сбросил последнюю жизнь и выбыл.`);checkDeath(p);
+      }
+      if(done)done();
+    }
+    function checkDeath(p){ if(p.life.length<=0){p.dead=true;log(`${p.name} выбывает из игры.`);} }
+    function nextRound(){
+      const alive=state.players.filter(p=>!p.dead);
+      if(alive.length===1){state.phase="gameover";render();return;}
+      if(!state.deck.nature.length){state.phase="gameover";render();return;}
+      state.opener=(state.opener+1)%state.players.length;
+      while(state.players[state.opener].dead) state.opener=(state.opener+1)%state.players.length;
+      state.round++; state.firstRound=false; state.weather=null; state.weatherSuit=null;
+      state.phase="camp"; state.currentCamp=0;
+      log(`Раунд ${state.round}. Ход открывает ${state.players[state.opener].name}.`);
+      render();
+    }
+    function openRules(){
+      openModal("Краткие правила v1.4",`<div class="rules-box"><h3>Подготовка</h3><p>34 карты Природы: J, Q, K, A всех мастей и 2 красных джокера. 74 Снаряжения: 2–10 всех мастей и 2 чёрных джокера.</p><h3>Раунд</h3><p><b>Шаг 1:</b> перестройка лагеря, затем открывается карта Природы. В первом круге и после ♦ защита ставится рубашкой вверх.</p><h3>Действия</h3><p>Поиск, Вылазка D6, Привал (3 карты цвета; при ♠ — 4), Атака защиты соперника.</p><h3>Атака</h3><p>Совпало число = Диверсия. Число + цвет = Саботаж. Число + масть = Рейд. Чёрный Джокер может атаковать любую защиту как Рейд.</p><h3>Погода</h3><p>♥ запрет лечения и удар по красной защите. ♦ следующая защита рубашкой вверх. ♠ дороже Атака/Привал и удар по чёрной защите. ♣ запрет Спокойного поиска.</p><h3>Расплата</h3><p>Точная масть защиты остаётся при обычном ударе. Только цвет закрывает удар и сбрасывается. Без защиты — откуп или потеря жизни.</p></div>`,[]);
+    }
+    function gameNotice(title,message){
+      openModal(title,`<div class="game-notice" style="padding:14px;border-radius:10px"><b>${message}</b></div>`,[{text:"Понятно",cls:"primary",action:closeModal}]);
+    }
+    function openModal(title,body,actions){
+      document.body.insertAdjacentHTML("beforeend",`<div class="modal-backdrop" id="modal"><div class="modal panel"><div class="modal-body"><h2 style="margin-top:0">${title}</h2>${body}</div><div class="modal-actions">${actions.map((a,i)=>`<button data-action="${i}" class="${a.cls}">${a.text}</button>`).join("")}</div></div></div>`);
+      actions.forEach((a,i)=>$(`[data-action="${i}"]`).onclick=a.action);
+    }
+    function closeModal(){ $("#modal")?.remove(); }
+    setupScreen();
+  </script>
+</body>
+</html>
