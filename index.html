@@ -142,7 +142,63 @@
     .modal-actions { display:flex; justify-content:flex-end; gap:8px; padding:0 20px 20px; }
     .hidden { display:none !important; }
     @media(max-width:1100px) { .game { grid-template-columns:220px 1fr; } .right { display:none; } }
-    @media(max-width:760px) { .game { grid-template-columns:1fr; } .left { grid-row:2; } .players { grid-template-columns:1fr; } .topbar { align-items:flex-start; } }
+    @media(max-width:760px) {
+      #app { padding:8px; }
+      .topbar { margin:0 2px 8px; }
+      .topbar h1 { font-size:20px; }
+      .top-actions { gap:5px; }
+      .top-actions button { padding:7px 8px; font-size:12px; }
+      .game { grid-template-columns:1fr; gap:8px; }
+      .left { grid-row:auto; }
+      .left .round-panel { padding:8px; }
+      .left .piles { justify-content:center; }
+      .left .pile { width:96px; height:82px; }
+      .left .pile b { font-size:11px; }
+      .left .dice-pile { min-height:58px; margin-top:6px; }
+      .left .dice-pile .constant-dice { width:44px; height:44px; border-radius:10px; font-size:26px; }
+      .left .weather-card,
+      .left [style*="margin-top:12px"] { margin-top:6px !important; }
+      .round-panel { padding:10px 12px; margin-bottom:8px; }
+      .phase-title { font-size:16px; }
+      .phase-note { font-size:12px; }
+      .phase-line { align-items:flex-start; }
+      .phase-line button { flex:none; padding:7px 8px; font-size:12px; }
+      .players { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      .player { padding:8px; border-radius:12px; }
+      .player-head { gap:5px; }
+      .name { font-size:12px; }
+      .badges { max-width:62%; }
+      .badge { font-size:9px; padding:3px 5px; }
+      .life-row,.defense-row { min-height:42px; margin-top:5px; padding-top:5px; }
+      .life-row b,.defense-row b { display:none; }
+      .heart { width:25px; height:25px; border-radius:8px; font-size:15px; }
+      .mini-card { width:38px; height:50px; }
+      .mini-card .rank { font-size:14px; }
+      .human-hand { margin-top:8px; padding:9px; }
+      .human-hand .hand { min-height:82px; gap:5px; margin-top:6px; }
+      .human-hand .card { width:58px; height:82px; }
+      .human-hand .card .rank { font-size:21px; }
+      .human-hand .card .suit { font-size:15px; }
+      .hand-head { font-size:13px; }
+      .target-row { margin-top:7px; }
+      .target-row select { max-width:none; padding:8px; }
+      .actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:7px; }
+      .actions button { min-height:38px; padding:7px 5px; font-size:11px; }
+      .right { display:block; margin-top:8px; }
+      .log { height:150px; font-size:11px; }
+      .modal { width:calc(100vw - 18px); }
+      .modal-body { padding:15px; }
+      .modal-actions { padding:0 15px 15px; }
+      .setup { width:calc(100% - 16px); margin:12px auto; padding:18px; }
+      .setup h2 { font-size:23px; }
+      .setup-row { flex-direction:column; gap:7px; }
+      .setup-row label { width:100%; }
+    }
+    @media(max-width:430px) {
+      .players { grid-template-columns:1fr 1fr; }
+      .player-head { flex-direction:column; align-items:flex-start; }
+      .badges { max-width:none; justify-content:flex-start; }
+    }
   </style>
 </head>
 <body>
