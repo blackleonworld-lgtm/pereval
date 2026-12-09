@@ -108,10 +108,10 @@
     .dice-result { color:var(--muted); min-height:20px; }
     .dice-pile { margin-top:12px; min-height:82px; border-radius:12px; border:1px solid #eadfc9; background:#fff7e8; display:flex; align-items:center; justify-content:center; gap:16px; color:#9a6516; }
     .dice-pile b { font-size:13px; }
-    .dice-pile .constant-dice { width:58px; height:58px; display:grid; place-items:center; perspective:180px; }
-    .dice-cube { --size:58px; position:relative; width:var(--size); height:var(--size); transform-style:preserve-3d; transform:rotateX(-18deg) rotateY(-24deg); animation:diceIdleCube 5s ease-in-out infinite; }
+    .dice-pile .constant-dice { width:64px; height:64px; display:grid; place-items:center; perspective:180px; }
+    .dice-cube { --size:64px; position:relative; width:var(--size); height:var(--size); transform-style:preserve-3d; transform:rotateX(-18deg) rotateY(-24deg); animation:diceIdleCube 5s ease-in-out infinite; }
     .dice-cube.rolling { animation:diceRollCube .12s linear infinite; }
-    .dice-cube .face { position:absolute; inset:0; border:1px solid #0a0c12; border-radius:7px; background-image:url("dice-faces.png"); background-repeat:no-repeat; background-size:300% 200%; box-shadow:inset 0 0 8px rgba(0,0,0,.42); backface-visibility:hidden; }
+    .dice-cube .face { position:absolute; inset:0; border:1px solid #0a0c12; border-radius:8px; background-image:url("dice-faces.png"); background-repeat:no-repeat; background-size:300% 200%; box-shadow:inset 0 0 10px rgba(0,0,0,.42); backface-visibility:hidden; image-rendering:auto; }
     .dice-cube .face.f1 { background-position:0 0; transform:rotateY(0deg) translateZ(calc(var(--size) / 2)); }
     .dice-cube .face.f2 { background-position:50% 0; transform:rotateY(90deg) translateZ(calc(var(--size) / 2)); }
     .dice-cube .face.f3 { background-position:100% 0; transform:rotateX(90deg) translateZ(calc(var(--size) / 2)); }
@@ -293,7 +293,7 @@
                 <div class="pile"><b>Снаряжение</b><div class="card-count">${state.deck.eq.length} карт</div></div>
                 <div class="pile weather"><b>Природа</b><div class="card-count">${state.deck.nature.length} карт</div></div>
               </div>
-              <div class="dice-pile"><b>D6</b><div class="constant-dice" id="constantDice">${diceCubeHtml(state.diceValue)}</div></div>
+              <div class="dice-pile"><b>D6</b><div class="constant-dice" id="constantDice">${diceCubeHtml()}</div></div>
               ${renderWeather()}
             </div>
           </aside>
@@ -505,9 +505,8 @@
         log(`${p.name} бросил кубик: ${roll}. ${text}`); endAction();
       },isBot(p));
     }
-    function diceCubeHtml(resultValue){
-      const finalStyle=resultValue?` style="animation:none;transform:${diceResultTransform(resultValue)}"`:"";
-      return `<div class="dice-cube"${finalStyle} aria-label="3D кубик D6"><div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div><div class="face f6"></div></div>`;
+    function diceCubeHtml(){
+      return `<div class="dice-cube" aria-label="3D кубик D6"><div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div><div class="face f6"></div></div>`;
     }
     function diceResultTransform(roll){
       return {
